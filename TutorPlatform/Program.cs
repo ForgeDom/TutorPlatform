@@ -14,7 +14,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
 
-// PostgreSQL
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -37,7 +36,6 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Index";
 });
 
-// Services
 builder.Services.AddScoped<TutorService>();
 builder.Services.AddScoped<StudentService>();
 builder.Services.AddScoped<SubjectService>();
@@ -63,7 +61,6 @@ app.UseMiddleware<RoleAccessMiddleware>();
 
 app.MapRazorPages();
 
-// Seed roles + admin
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -103,4 +100,5 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 app.Run();

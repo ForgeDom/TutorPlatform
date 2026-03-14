@@ -39,6 +39,11 @@ public class StudentDashboardModel : PageModel
 
     public async Task<IActionResult> OnPostReviewAsync()
     {
+        if (Review.Rating < 1 || Review.Rating > 5)
+        {
+            TempData["Error"] = "Оберіть оцінку від 1 до 5.";
+            return RedirectToPage();
+        }
         await _reviewService.CreateAsync(Review);
         TempData["Success"] = "Відгук надіслано на модерацію!";
         return RedirectToPage();

@@ -37,7 +37,6 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
             e.Property(s => s.Email).IsRequired().HasMaxLength(200);
         });
 
-        // AppUser додаткові поля — явно вказуємо defaults щоб не було NULL помилок
         builder.Entity<AppUser>(e =>
         {
             e.Property(u => u.FirstName).IsRequired().HasMaxLength(100).HasDefaultValue("");
