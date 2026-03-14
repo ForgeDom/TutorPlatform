@@ -1,0 +1,66 @@
+@page
+@model TutorPlatform.Pages.IndexModel
+@{
+    ViewData["Title"] = "Головна";
+}
+
+<div class="text-center py-5">
+    <i class="bi bi-mortarboard-fill text-primary" style="font-size: 4rem;"></i>
+    <h1 class="display-4 fw-bold text-primary mt-3">TutorPlatform</h1>
+    <p class="lead text-muted mb-4">Онлайн платформа для пошуку кваліфікованих репетиторів</p>
+
+    @if (!User.Identity!.IsAuthenticated)
+    {
+        <div class="d-flex justify-content-center gap-3 mb-5">
+            <a asp-page="/Features/Users/Register" class="btn btn-primary btn-lg px-5">
+                <i class="bi bi-person-plus me-2"></i>Зареєструватись
+            </a>
+            <a asp-page="/Features/Users/Login" class="btn btn-outline-primary btn-lg px-5">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Увійти
+            </a>
+        </div>
+    }
+    else if (User.IsInRole("Student"))
+    {
+        <a asp-page="/Features/Students/FindTutors" class="btn btn-primary btn-lg px-5 mb-5">
+            <i class="bi bi-search me-2"></i>Знайти репетитора
+        </a>
+    }
+    else if (User.IsInRole("Tutor"))
+    {
+        <a asp-page="/Features/Tutors/TutorDashboard" class="btn btn-success btn-lg px-5 mb-5">
+            <i class="bi bi-speedometer2 me-2"></i>Мій кабінет
+        </a>
+    }
+
+    <div class="row g-4 mt-2">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 text-center p-4">
+                <i class="bi bi-person-badge text-primary mb-3" style="font-size: 2.5rem;"></i>
+                <h5 class="fw-bold">Кваліфіковані репетитори</h5>
+                <p class="text-muted small">Перевірені фахівці у різних галузях</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 text-center p-4">
+                <i class="bi bi-book text-success mb-3" style="font-size: 2.5rem;"></i>
+                <h5 class="fw-bold">Широкий вибір предметів</h5>
+                <p class="text-muted small">Математика, мови, програмування та інше</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 text-center p-4">
+                <i class="bi bi-calendar-check text-warning mb-3" style="font-size: 2.5rem;"></i>
+                <h5 class="fw-bold">Зручне бронювання</h5>
+                <p class="text-muted small">Обирайте зручний час та записуйтесь</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 text-center p-4">
+                <i class="bi bi-star text-danger mb-3" style="font-size: 2.5rem;"></i>
+                <h5 class="fw-bold">Реальні відгуки</h5>
+                <p class="text-muted small">Читайте відгуки перед вибором</p>
+            </div>
+        </div>
+    </div>
+</div>

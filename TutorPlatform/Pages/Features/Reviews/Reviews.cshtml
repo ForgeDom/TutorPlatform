@@ -1,0 +1,39 @@
+@page
+@model TutorPlatform.Pages.Features.Reviews.ReviewsModel
+@{ ViewData["Title"] = "Відгуки"; }
+<div class="mb-4"><h2 class="fw-bold"><i class="bi bi-star me-2 text-warning"></i>Відгуки (Admin)</h2></div>
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-light"><h5 class="mb-0">Всі відгуки (@Model.Reviews.Count)</h5></div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>#</th><th>Репетитор</th><th>Учень</th><th>Оцінка</th><th>Коментар</th><th>Дата</th><th>Схвалено</th><th>Дії</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.Reviews)
+                    {
+                        <tr>
+                            <td>@r.Id</td>
+                            <td>@r.Tutor?.FullName</td>
+                            <td>@r.Student?.FullName</td>
+                            <td>@for(int i=1;i<=5;i++){<i class="bi bi-star@(i<=r.Rating?"-fill":"") text-warning"></i>}</td>
+                            <td>@r.Comment</td>
+                            <td>@r.CreatedAt.ToString("dd.MM.yyyy")</td>
+                            <td>@(r.IsApproved ? Html.Raw("<span class='badge bg-success'>Так</span>") : Html.Raw("<span class='badge bg-secondary'>Ні</span>"))</td>
+                            <td>
+                                @if (!r.IsApproved)
+                                {
+                                    <form method="post">
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <button type="submit" asp-page-handler="Approve" class="btn btn-sm btn-success">
+                                            <i class="bi bi-check"></i> Схвалити
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

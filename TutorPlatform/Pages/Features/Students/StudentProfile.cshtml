@@ -1,0 +1,76 @@
+@page
+@model TutorPlatform.Pages.Features.Students.StudentProfileModel
+@{
+    ViewData["Title"] = "Мій профіль";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold"><i class="bi bi-person-gear me-2 text-info"></i>Мій профіль</h2>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                <i class="bi bi-check-circle me-1"></i>@TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-pencil me-2"></i>Редагування профілю</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <input type="hidden" asp-for="Student.Id" />
+                    <input type="hidden" asp-for="Student.RegisteredAt" />
+                    <input type="hidden" asp-for="Student.UserId" />
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Student.FirstName" class="form-label fw-semibold">Ім'я</label>
+                            <input asp-for="Student.FirstName" class="form-control" required />
+                            <span asp-validation-for="Student.FirstName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Student.LastName" class="form-label fw-semibold">Прізвище</label>
+                            <input asp-for="Student.LastName" class="form-control" required />
+                            <span asp-validation-for="Student.LastName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Student.Email" class="form-label fw-semibold">Email</label>
+                            <input asp-for="Student.Email" class="form-control" type="email" required />
+                            <span asp-validation-for="Student.Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Student.Phone" class="form-label fw-semibold">Телефон</label>
+                            <input asp-for="Student.Phone" class="form-control" />
+                            <span asp-validation-for="Student.Phone" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Student.Age" class="form-label fw-semibold">Вік</label>
+                            <input asp-for="Student.Age" class="form-control" type="number" required />
+                            <span asp-validation-for="Student.Age" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-5">
+                            <label asp-for="Student.EducationLevel" class="form-label fw-semibold">Рівень освіти</label>
+                            <select asp-for="Student.EducationLevel" class="form-select">
+                                <option>Школяр</option>
+                                <option>Студент</option>
+                                <option>Дорослий</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-info text-white fw-semibold">
+                            <i class="bi bi-save me-1"></i>Зберегти зміни
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

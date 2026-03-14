@@ -1,0 +1,101 @@
+@page
+@model TutorPlatform.Pages.Features.Subjects.MySubjectsModel
+@{
+    ViewData["Title"] = "Мої предмети";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-book me-2 text-success"></i>Мої предмети</h2>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle me-1"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@* Додати предмет *@
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Додати предмет</h5>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            <input type="hidden" asp-for="NewTutorSubject.TutorId" value="@Model.CurrentTutorId" />
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label asp-for="NewTutorSubject.SubjectId" class="form-label fw-semibold">Предмет</label>
+                    <select asp-for="NewTutorSubject.SubjectId" asp-items="Model.AvailableSubjects" class="form-select">
+                        <option value="">-- Оберіть --</option>
+                    </select>
+                    <span asp-validation-for="NewTutorSubject.SubjectId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="NewTutorSubject.ProficiencyLevel" class="form-label fw-semibold">Рівень</label>
+                    <select asp-for="NewTutorSubject.ProficiencyLevel" class="form-select">
+                        <option>Beginner</option>
+                        <option selected>Intermediate</option>
+                        <option>Advanced</option>
+                        <option>Expert</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="NewTutorSubject.CustomRate" class="form-label fw-semibold">Індивідуальна ціна (грн)</label>
+                    <input asp-for="NewTutorSubject.CustomRate" class="form-control" type="number" step="0.01" placeholder="0 = базова ціна" />
+                    <span asp-validation-for="NewTutorSubject.CustomRate" class="text-danger small"></span>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-plus-circle me-1"></i>Додати
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* Список предметів *@
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="bi bi-table me-2"></i>Мої предмети (@Model.MySubjects.Count)</h5>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.MySubjects.Any())
+        {
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Предмет</th><th>Категорія</th><th>Рівень</th><th>Ціна</th><th>Дії</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var ts in Model.MySubjects)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@ts.Subject?.Name</td>
+                            <td><span class="badge bg-warning text-dark">@ts.Subject?.Category</span></td>
+                            <td><span class="badge bg-info text-dark">@ts.ProficiencyLevel</span></td>
+                            <td>@(ts.CustomRate > 0 ? $"{ts.CustomRate} грн/год" : "Базова ціна")</td>
+                            <td>
+                                <form method="post" asp-page-handler="Delete" class="d-inline">
+                                    <input type="hidden" name="id" value="@ts.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Видалити предмет?')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-book" style="font-size:2.5rem;"></i>
+                <p class="mt-2">Предметів ще не додано.</p>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,155 @@
+@page
+@model TutorPlatform.Pages.Features.Tutors.TutorDashboardModel
+@{
+    ViewData["Title"] = "Мій кабінет";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-speedometer2 me-2 text-success"></i>Мій кабінет</h2>
+    <span class="badge bg-success fs-6 px-3 py-2">@Model.Tutor?.FullName</span>
+</div>
+
+@* Статистика *@
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <i class="bi bi-calendar-check text-primary mb-2" style="font-size:2rem;"></i>
+            <h3 class="fw-bold mb-0">@Model.Bookings.Count</h3>
+            <small class="text-muted">Всього занять</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <i class="bi bi-hourglass-split text-warning mb-2" style="font-size:2rem;"></i>
+            <h3 class="fw-bold mb-0">@Model.Bookings.Count(b => b.Status == "Pending")</h3>
+            <small class="text-muted">Нові запити</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <i class="bi bi-star-fill text-warning mb-2" style="font-size:2rem;"></i>
+            <h3 class="fw-bold mb-0">@(Model.Reviews.Any() ? Model.Reviews.Average(r => r.Rating).ToString("0.0") : "—")</h3>
+            <small class="text-muted">Середня оцінка</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <i class="bi bi-book text-info mb-2" style="font-size:2rem;"></i>
+            <h3 class="fw-bold mb-0">@Model.Tutor?.TutorSubjects.Count</h3>
+            <small class="text-muted">Предметів</small>
+        </div>
+    </div>
+</div>
+
+@* Бронювання від студентів *@
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Запити на заняття</h5>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Bookings.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Учень</th><th>Предмет</th><th>Дата</th><th>Тривалість</th><th>Ціна</th><th>Статус</th><th>Дії</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in Model.Bookings)
+                        {
+                            var statusColor = b.Status switch { "Confirmed" => "success", "Completed" => "primary", "Cancelled" => "danger", _ => "warning" };
+                            <tr>
+                                <td class="fw-semibold">@b.Student?.FullName</td>
+                                <td>@b.Subject?.Name</td>
+                                <td>@b.SessionDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@b.DurationMinutes хв</td>
+                                <td><span class="badge bg-success">@b.TotalPrice грн</span></td>
+                                <td><span class="badge bg-@statusColor">@b.Status</span></td>
+                                <td>
+                                    @if (b.Status == "Pending")
+                                    {
+                                        <form method="post" class="d-inline">
+                                            <input type="hidden" name="bookingId" value="@b.Id" />
+                                            <input type="hidden" name="newStatus" value="Confirmed" />
+                                            <button type="submit" asp-page-handler="UpdateStatus"
+                                                    class="btn btn-sm btn-success me-1">
+                                                <i class="bi bi-check"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" class="d-inline">
+                                            <input type="hidden" name="bookingId" value="@b.Id" />
+                                            <input type="hidden" name="newStatus" value="Cancelled" />
+                                            <button type="submit" asp-page-handler="UpdateStatus"
+                                                    class="btn btn-sm btn-danger">
+                                                <i class="bi bi-x"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                    @if (b.Status == "Confirmed")
+                                    {
+                                        <form method="post" class="d-inline">
+                                            <input type="hidden" name="bookingId" value="@b.Id" />
+                                            <input type="hidden" name="newStatus" value="Completed" />
+                                            <button type="submit" asp-page-handler="UpdateStatus"
+                                                    class="btn btn-sm btn-primary">
+                                                <i class="bi bi-check-all me-1"></i>Завершити
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-calendar-x" style="font-size:2.5rem;"></i>
+                <p class="mt-2">Запитів на заняття ще немає.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@* Відгуки про мене *@
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0"><i class="bi bi-star me-2"></i>Відгуки про мене</h5>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Reviews.Any())
+        {
+            <div class="list-group list-group-flush">
+                @foreach (var r in Model.Reviews.Where(r => r.IsApproved))
+                {
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <strong>@r.Student?.FullName</strong>
+                            <span>
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="bi bi-star@(i <= r.Rating ? "-fill" : "") text-warning"></i>
+                                }
+                            </span>
+                        </div>
+                        <p class="mb-1 text-muted">@r.Comment</p>
+                        <small class="text-muted">@r.CreatedAt.ToString("dd.MM.yyyy")</small>
+                    </div>
+                }
+                @if (!Model.Reviews.Any(r => r.IsApproved))
+                {
+                    <div class="text-center py-4 text-muted">Схвалених відгуків ще немає.</div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-star" style="font-size:2.5rem;"></i>
+                <p class="mt-2">Відгуків ще немає.</p>
+            </div>
+        }
+    </div>
+</div>

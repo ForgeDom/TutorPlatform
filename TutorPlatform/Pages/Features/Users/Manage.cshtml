@@ -1,0 +1,26 @@
+@page
+@model TutorPlatform.Pages.Features.Users.ManageModel
+@{ ViewData["Title"] = "Користувачі"; }
+<div class="mb-4">
+    <h2 class="fw-bold"><i class="bi bi-shield-person me-2 text-danger"></i>Управління користувачами</h2>
+</div>
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-light"><h5 class="mb-0">Всі користувачі (@Model.Users.Count)</h5></div>
+    <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Email</th><th>Ім'я</th><th>Роль</th><th>Дата реєстрації</th></tr></thead>
+            <tbody>
+                @foreach (var u in Model.Users)
+                {
+                    var rc = u.Role switch { "Admin"=>"danger","Tutor"=>"success",_=>"info" };
+                    <tr>
+                        <td>@u.Email</td>
+                        <td>@u.FullName</td>
+                        <td><span class="badge bg-@rc">@u.Role</span></td>
+                        <td>@u.CreatedAt.ToString("dd.MM.yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

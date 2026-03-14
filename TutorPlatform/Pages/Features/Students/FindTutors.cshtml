@@ -1,0 +1,198 @@
+@page
+@model TutorPlatform.Pages.Features.Students.FindTutorsModel
+@{
+    ViewData["Title"] = "Знайти репетитора";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-search me-2 text-primary"></i>Знайти репетитора</h2>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle me-1"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle me-1"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row g-4">
+    @foreach (var tutor in Model.Tutors)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3"
+                             style="width:50px;height:50px;font-size:1.2rem;">
+                            @tutor.FirstName[0]@tutor.LastName[0]
+                        </div>
+                        <div>
+                            <h5 class="mb-0 fw-bold">@tutor.FullName</h5>
+                            <small class="text-muted">@tutor.ExperienceYears р. досвіду</small>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(tutor.Bio))
+                    {
+                        <p class="text-muted small mb-3">@(tutor.Bio.Length > 100 ? tutor.Bio[..100] + "..." : tutor.Bio)</p>
+                    }
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-success fs-6">@tutor.HourlyRate грн/год</span>
+                        @{
+                            var avgRating = tutor.Reviews.Any(r => r.IsApproved)
+                                ? tutor.Reviews.Where(r => r.IsApproved).Average(r => r.Rating)
+                                : 0;
+                        }
+                        @if (avgRating > 0)
+                        {
+                            <span class="text-warning">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="bi bi-star@(i <= (int)avgRating ? "-fill" : "")"></i>
+                                }
+                                <small class="text-muted ms-1">@avgRating.ToString("0.0")</small>
+                            </span>
+                        }
+                        else
+                        {
+                            <small class="text-muted">Без оцінок</small>
+                        }
+                    </div>
+
+                    <button class="btn btn-primary btn-sm w-100"
+                            data-bs-toggle="modal"
+                            data-bs-target="#bookModal"
+                            data-tutor-id="@tutor.Id"
+                            data-tutor-name="@tutor.FullName"
+                            data-tutor-rate="@tutor.HourlyRate.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                            data-subjects="@System.Text.Json.JsonSerializer.Serialize(Model.TutorSubjectsMap.GetValueOrDefault(tutor.Id, new()))">
+                        <i class="bi bi-calendar-plus me-1"></i>Забронювати заняття
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (!Model.Tutors.Any())
+    {
+        <div class="col-12 text-center py-5 text-muted">
+            <i class="bi bi-person-x" style="font-size:3rem;"></i>
+            <p class="mt-2">Репетиторів поки немає.</p>
+        </div>
+    }
+</div>
+
+@* Booking Modal *@
+<div class="modal fade" id="bookModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-calendar-plus me-2"></i>Бронювання заняття</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post">
+                <div class="modal-body">
+                    <input type="hidden" asp-for="Booking.StudentId" value="@Model.CurrentStudentId" />
+                    <input type="hidden" asp-for="Booking.TutorId" id="modalTutorId" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Репетитор</label>
+                        <input type="text" class="form-control" id="modalTutorName" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Booking.SubjectId" class="form-label fw-semibold">Предмет</label>
+                        <select asp-for="Booking.SubjectId" asp-items="Model.SubjectSelectList" class="form-select" required>
+                            <option value="">-- Оберіть предмет --</option>
+                        </select>
+                        <span asp-validation-for="Booking.SubjectId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Booking.SessionDate" class="form-label fw-semibold">Дата та час</label>
+                        <input asp-for="Booking.SessionDate" class="form-control" type="datetime-local"
+                               value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" required />
+                        <span asp-validation-for="Booking.SessionDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label asp-for="Booking.DurationMinutes" class="form-label fw-semibold">Тривалість (хв)</label>
+                            <select asp-for="Booking.DurationMinutes" class="form-select">
+                                <option value="30">30 хв</option>
+                                <option value="60" selected>60 хв</option>
+                                <option value="90">90 хв</option>
+                                <option value="120">120 хв</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Приблизна ціна</label>
+                            <div class="form-control bg-light fw-bold text-success" id="pricePreview">—</div>
+                            <input type="hidden" asp-for="Booking.TotalPrice" id="totalPriceInput" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Booking.Notes" class="form-label fw-semibold">Примітки</label>
+                        <textarea asp-for="Booking.Notes" class="form-control" rows="2"
+                                  placeholder="Що хочете опрацювати?"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Скасувати</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>Підтвердити
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const bookModal = document.getElementById('bookModal');
+    let tutorRate = 0;
+
+    bookModal.addEventListener('show.bs.modal', e => {
+        const btn = e.relatedTarget;
+        document.getElementById('modalTutorId').value = btn.dataset.tutorId;
+        document.getElementById('modalTutorName').value = btn.dataset.tutorName;
+        const subjects = JSON.parse(btn.dataset.subjects || '[]');
+        const select = document.querySelector('select[name="Booking.SubjectId"]');
+        select.innerHTML = '<option value="">-- Оберіть предмет --</option>';
+        subjects.forEach(s => {
+            select.innerHTML += `<option value="${s.id}" data-rate="${s.rate}">${s.name}</option>`;
+        });
+
+        tutorRate = subjects.length > 0 ? subjects[0].rate : parseFloat(btn.dataset.tutorRate) || 0;
+        updatePrice();
+    });
+
+    document.querySelector('select[name="Booking.DurationMinutes"]')
+        .addEventListener('change', updatePrice);
+
+    document.querySelector('select[name="Booking.SubjectId"]')
+        .addEventListener('change', function() {
+            const selected = this.options[this.selectedIndex];
+            tutorRate = parseFloat(selected.dataset.rate) || 0;
+            updatePrice();
+        });
+
+    function updatePrice() {
+        const minutes = parseInt(document.querySelector('select[name="Booking.DurationMinutes"]').value) || 60;
+        const price = (tutorRate * minutes / 60).toFixed(2);
+        document.getElementById('pricePreview').textContent = price + ' грн';
+        document.getElementById('totalPriceInput').value = price;
+    }
+</script>
+}
