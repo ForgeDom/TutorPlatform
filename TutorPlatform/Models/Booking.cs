@@ -40,7 +40,6 @@ public class Booking
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    // Navigation properties
     public virtual Tutor Tutor { get; set; } = null!;
     public virtual Student Student { get; set; } = null!;
     public virtual Subject Subject { get; set; } = null!;

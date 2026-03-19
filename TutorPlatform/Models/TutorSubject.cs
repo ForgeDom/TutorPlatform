@@ -22,7 +22,6 @@ public class TutorSubject
     [Display(Name = "Індивідуальна ціна (грн)")]
     public decimal CustomRate { get; set; }
 
-    // Navigation properties
     public virtual Tutor Tutor { get; set; } = null!;
     public virtual Subject Subject { get; set; } = null!;
 

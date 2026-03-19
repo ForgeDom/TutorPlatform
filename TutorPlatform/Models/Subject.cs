@@ -21,7 +21,6 @@ public class Subject
 
     public bool IsActive { get; set; } = true;
 
-    // Navigation properties
     public virtual ICollection<TutorSubject> TutorSubjects { get; set; } = new List<TutorSubject>();
     public virtual ICollection<Booking> Bookings { get; set; } = new List<Booking>();
 

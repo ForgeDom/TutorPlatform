@@ -29,7 +29,7 @@ public class Review
     public bool IsApproved { get; set; } = false;
 
     public int? BookingId { get; set; }
-    // Navigation properties
+    
     public virtual Tutor Tutor { get; set; } = null!;
     public virtual Student Student { get; set; } = null!;
 

@@ -44,10 +44,8 @@ public class Tutor
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public bool IsActive { get; set; } = true;
 
-    // Зв'язок з AppUser
     public string? UserId { get; set; }
 
-    // Navigation properties
     public virtual ICollection<TutorSubject> TutorSubjects { get; set; } = new List<TutorSubject>();
     public virtual ICollection<Booking> Bookings { get; set; } = new List<Booking>();
     public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();

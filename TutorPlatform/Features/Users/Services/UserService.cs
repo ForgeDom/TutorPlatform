@@ -117,7 +117,6 @@ public class UserService
     public async Task LogoutAsync() =>
         await _signInManager.SignOutAsync();
 
-    // Нормалізація ролі з будь-якого регістру -> правильний формат
     private static string NormalizeRole(string? role) =>
         (role ?? string.Empty).ToLower() switch
         {

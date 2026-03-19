@@ -31,7 +31,6 @@ public class LoginModel : PageModel
             return Page();
         }
 
-        // Редірект залежно від ролі
         return role switch
         {
             "Admin"   => RedirectToPage("/Features/Tutors/Tutors"),

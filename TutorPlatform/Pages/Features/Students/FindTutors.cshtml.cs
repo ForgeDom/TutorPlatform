@@ -57,7 +57,6 @@ public class FindTutorsModel : PageModel
             TempData["Error"] = "Вкажіть дату заняття.";
             return RedirectToPage();
         }
-        // Підставляємо StudentId з поточного юзера
         var student = await _studentService.GetByUserIdAsync(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "");
         if (student == null) return RedirectToPage("/Features/Users/Login");
 

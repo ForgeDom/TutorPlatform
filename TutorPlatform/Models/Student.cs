@@ -39,10 +39,8 @@ public class Student
     public DateTime RegisteredAt { get; set; } = DateTime.UtcNow;
     public bool IsActive { get; set; } = true;
 
-    // Зв'язок з AppUser
     public string? UserId { get; set; }
 
-    // Navigation properties
     public virtual ICollection<Booking> Bookings { get; set; } = new List<Booking>();
     public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
 

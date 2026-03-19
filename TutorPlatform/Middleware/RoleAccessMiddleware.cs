@@ -4,7 +4,6 @@ public class RoleAccessMiddleware
 {
     private readonly RequestDelegate _next;
 
-    // Тільки для admin
     private static readonly string[] AdminOnlyPaths =
     {
         "/Features/Users/Manage",
@@ -15,7 +14,6 @@ public class RoleAccessMiddleware
         "/Features/Reviews/Reviews",
     };
 
-    // Тільки для tutor
     private static readonly string[] TutorOnlyPaths =
     {
         "/Features/Tutors/TutorDashboard",
@@ -23,7 +21,6 @@ public class RoleAccessMiddleware
         "/Features/Subjects/MySubjects",
     };
 
-    // Тільки для student
     private static readonly string[] StudentOnlyPaths =
     {
         "/Features/Students/StudentDashboard",
